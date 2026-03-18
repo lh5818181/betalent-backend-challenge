@@ -1,0 +1,558 @@
+{
+  "info": {
+    "name": "BeTalent Payment API",
+    "description": "API RESTful de gerenciamento de pagamentos multi-gateway.\n\n**Como usar:**\n1. Importe esta collection no Postman\n2. Crie um Environment com a variável `baseUrl` = `https://betalent-payment-api-copy-production.up.railway.app`\n3. Execute o request de Login e copie o token retornado\n4. Adicione o token na variável de ambiente `token`\n5. Execute os demais requests\n\n**Ambientes:**\n- Produção: `https://betalent-payment-api-copy-production.up.railway.app`\n- Local: `http://localhost:3333`",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://betalent-payment-api-copy-production.up.railway.app",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Criar Conta",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/auth/signup", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "signup"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"João Silva\",\n  \"email\": \"joao@betalent.com\",\n  \"password\": \"senha123\",\n  \"passwordConfirmation\": \"senha123\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "201 - Conta criada com sucesso",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"data\": {\n    \"token\": \"oat_xxx...\",\n    \"user\": {\n      \"id\": 1,\n      \"fullName\": \"João Silva\",\n      \"email\": \"joao@betalent.com\",\n      \"createdAt\": \"2026-03-14T10:00:00.000Z\"\n    }\n  }\n}"
+            },
+            {
+              "name": "422 - Dados inválidos",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"errors\": [\n    {\n      \"message\": \"The email field must be a valid email address\",\n      \"field\": \"email\",\n      \"rule\": \"email\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"joao@betalent.com\",\n  \"password\": \"senha123\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Login com sucesso",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"token\": \"oat_xxx...\",\n  \"user\": {\n    \"id\": 1,\n    \"fullName\": \"João Silva\",\n    \"email\": \"joao@betalent.com\"\n  }\n}"
+            },
+            {
+              "name": "401 - Credenciais inválidas",
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"errors\": [\n    {\n      \"message\": \"Invalid user credentials\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "422 - Email não informado",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"errors\": [\n    {\n      \"message\": \"The email field must be defined\",\n      \"field\": \"email\",\n      \"rule\": \"required\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/v1/auth/logout", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "logout"] }
+          },
+          "response": [
+            {
+              "name": "200 - Logout com sucesso",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Logged out successfully\"\n}"
+            },
+            {
+              "name": "401 - Não autenticado",
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"errors\": [\n    {\n      \"message\": \"Unauthorized access\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ver Perfil",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/account/profile", "host": ["{{baseUrl}}"], "path": ["api", "v1", "account", "profile"] }
+          },
+          "response": [
+            {
+              "name": "200 - Perfil retornado",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"fullName\": \"João Silva\",\n  \"email\": \"joao@betalent.com\",\n  \"createdAt\": \"2026-03-14T10:00:00.000Z\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pagamentos",
+      "item": [
+        {
+          "name": "Realizar Pagamento - Gateway 1",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/payments", "host": ["{{baseUrl}}"], "path": ["payments"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": 1,\n  \"products\": [\n    { \"id\": 1, \"quantity\": 2 }\n  ],\n  \"cardNumber\": \"5569000000006063\",\n  \"cvv\": \"010\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "201 - Pagamento processado pelo Gateway 1",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"status\": \"paid\",\n  \"amount\": 30000,\n  \"gateway\": \"Gateway 1\",\n  \"transactionId\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "Realizar Pagamento - Fallback Gateway 2",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/payments", "host": ["{{baseUrl}}"], "path": ["payments"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": 1,\n  \"products\": [\n    { \"id\": 1, \"quantity\": 1 },\n    { \"id\": 2, \"quantity\": 2 }\n  ],\n  \"cardNumber\": \"5569000000006063\",\n  \"cvv\": \"100\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "201 - Pagamento processado pelo Gateway 2 (fallback)",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"status\": \"paid\",\n  \"amount\": 31000,\n  \"gateway\": \"Gateway 2\",\n  \"transactionId\": 2\n}"
+            }
+          ]
+        },
+        {
+          "name": "Realizar Pagamento - Falha em Todos os Gateways",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/payments", "host": ["{{baseUrl}}"], "path": ["payments"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": 1,\n  \"products\": [\n    { \"id\": 1, \"quantity\": 1 }\n  ],\n  \"cardNumber\": \"5569000000006063\",\n  \"cvv\": \"300\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "502 - Pagamento recusado em todos os gateways",
+              "status": "Bad Gateway",
+              "code": 502,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Pagamento recusado em todos os gateways de pagamento.\",\n  \"error\": \"Pagamento recusado em todos os gateways.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Validação - Sem clientId",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/payments", "host": ["{{baseUrl}}"], "path": ["payments"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"products\": [{ \"id\": 1, \"quantity\": 1 }],\n  \"cardNumber\": \"5569000000006063\",\n  \"cvv\": \"010\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "422 - clientId obrigatório",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"errors\": [\n    {\n      \"message\": \"The clientId field must be defined\",\n      \"field\": \"clientId\",\n      \"rule\": \"required\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Validação - Cliente não encontrado",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/payments", "host": ["{{baseUrl}}"], "path": ["payments"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": 99999,\n  \"products\": [{ \"id\": 1, \"quantity\": 1 }],\n  \"cardNumber\": \"5569000000006063\",\n  \"cvv\": \"010\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "404 - Cliente não encontrado",
+              "status": "Not Found",
+              "code": 404,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Cliente ou produto não encontrado.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Produtos",
+      "item": [
+        {
+          "name": "Listar Produtos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/products", "host": ["{{baseUrl}}"], "path": ["products"] }
+          },
+          "response": [
+            {
+              "name": "200 - Lista de produtos",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  { \"id\": 1, \"name\": \"Teclado Mecânico\", \"amount\": 15000, \"createdAt\": \"2026-03-14T10:00:00.000Z\" },\n  { \"id\": 2, \"name\": \"Mouse Gamer\", \"amount\": 8000, \"createdAt\": \"2026-03-14T10:00:00.000Z\" }\n]"
+            },
+            {
+              "name": "401 - Não autenticado",
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"errors\": [{ \"message\": \"Unauthorized access\" }]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Detalhe do Produto",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/products/1", "host": ["{{baseUrl}}"], "path": ["products", "1"] }
+          },
+          "response": [
+            {
+              "name": "200 - Produto encontrado",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"name\": \"Teclado Mecânico\",\n  \"amount\": 15000,\n  \"createdAt\": \"2026-03-14T10:00:00.000Z\"\n}"
+            },
+            {
+              "name": "404 - Produto não encontrado",
+              "status": "Not Found",
+              "code": 404,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Produto não encontrado.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Criar Produto",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/products", "host": ["{{baseUrl}}"], "path": ["products"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Headset Gamer\",\n  \"amount\": 25000\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "201 - Produto criado",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 4,\n  \"name\": \"Headset Gamer\",\n  \"amount\": 25000,\n  \"createdAt\": \"2026-03-14T10:00:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Atualizar Produto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/products/1", "host": ["{{baseUrl}}"], "path": ["products", "1"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Teclado Mecânico RGB\",\n  \"amount\": 18000\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Produto atualizado",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"name\": \"Teclado Mecânico RGB\",\n  \"amount\": 18000,\n  \"updatedAt\": \"2026-03-14T11:00:00.000Z\"\n}"
+            },
+            {
+              "name": "404 - Produto não encontrado",
+              "status": "Not Found",
+              "code": 404,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Produto não encontrado.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Deletar Produto",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/products/1", "host": ["{{baseUrl}}"], "path": ["products", "1"] }
+          },
+          "response": [
+            {
+              "name": "200 - Produto removido",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Produto removido com sucesso.\"\n}"
+            },
+            {
+              "name": "404 - Produto não encontrado",
+              "status": "Not Found",
+              "code": 404,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Produto não encontrado.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Clientes",
+      "item": [
+        {
+          "name": "Listar Clientes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/clients", "host": ["{{baseUrl}}"], "path": ["clients"] }
+          },
+          "response": [
+            {
+              "name": "200 - Lista de clientes",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  { \"id\": 1, \"name\": \"João Silva\", \"email\": \"joao@teste.com\", \"createdAt\": \"2026-03-14T10:00:00.000Z\" }\n]"
+            },
+            {
+              "name": "401 - Não autenticado",
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"errors\": [{ \"message\": \"Unauthorized access\" }]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Detalhe do Cliente com Compras",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/clients/1", "host": ["{{baseUrl}}"], "path": ["clients", "1"] }
+          },
+          "response": [
+            {
+              "name": "200 - Cliente com transações",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"name\": \"João Silva\",\n  \"email\": \"joao@teste.com\",\n  \"transactions\": [\n    {\n      \"id\": 1,\n      \"amount\": 30000,\n      \"status\": \"paid\",\n      \"cardLastNumbers\": \"6063\",\n      \"externalId\": \"uuid-xxx\",\n      \"createdAt\": \"2026-03-14T10:00:00.000Z\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "404 - Cliente não encontrado",
+              "status": "Not Found",
+              "code": 404,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Cliente não encontrado.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Transações",
+      "item": [
+        {
+          "name": "Listar Transações",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/transactions", "host": ["{{baseUrl}}"], "path": ["transactions"] }
+          },
+          "response": [
+            {
+              "name": "200 - Lista de transações",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"id\": 1,\n    \"amount\": 30000,\n    \"status\": \"paid\",\n    \"cardLastNumbers\": \"6063\",\n    \"externalId\": \"uuid-xxx\",\n    \"gatewayId\": 1,\n    \"clientId\": 1,\n    \"createdAt\": \"2026-03-14T10:00:00.000Z\"\n  }\n]"
+            },
+            {
+              "name": "401 - Não autenticado",
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"errors\": [{ \"message\": \"Unauthorized access\" }]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Detalhe da Transação",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/transactions/1", "host": ["{{baseUrl}}"], "path": ["transactions", "1"] }
+          },
+          "response": [
+            {
+              "name": "200 - Transação com produtos",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"amount\": 30000,\n  \"status\": \"paid\",\n  \"cardLastNumbers\": \"6063\",\n  \"externalId\": \"uuid-xxx\",\n  \"products\": [\n    { \"id\": 1, \"name\": \"Teclado Mecânico\", \"amount\": 15000, \"pivot\": { \"quantity\": 2 } }\n  ],\n  \"createdAt\": \"2026-03-14T10:00:00.000Z\"\n}"
+            },
+            {
+              "name": "404 - Transação não encontrada",
+              "status": "Not Found",
+              "code": 404,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Transação não encontrada.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gateways",
+      "item": [
+        {
+          "name": "Listar Gateways",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/gateways", "host": ["{{baseUrl}}"], "path": ["gateways"] }
+          },
+          "response": [
+            {
+              "name": "200 - Gateways ordenados por prioridade",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  { \"id\": 1, \"name\": \"Gateway 1\", \"isActive\": true, \"priority\": 1 },\n  { \"id\": 2, \"name\": \"Gateway 2\", \"isActive\": true, \"priority\": 2 }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Ativar/Desativar Gateway",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/gateways/1/toggle", "host": ["{{baseUrl}}"], "path": ["gateways", "1", "toggle"] }
+          },
+          "response": [
+            {
+              "name": "200 - Gateway desativado",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"name\": \"Gateway 1\",\n  \"isActive\": false,\n  \"priority\": 1\n}"
+            },
+            {
+              "name": "404 - Gateway não encontrado",
+              "status": "Not Found",
+              "code": 404,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Gateway não encontrado.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Alterar Prioridade do Gateway",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/gateways/1/priority", "host": ["{{baseUrl}}"], "path": ["gateways", "1", "priority"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"priority\": 2\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Prioridade atualizada",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"name\": \"Gateway 1\",\n  \"isActive\": true,\n  \"priority\": 2\n}"
+            },
+            {
+              "name": "404 - Gateway não encontrado",
+              "status": "Not Found",
+              "code": 404,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Gateway não encontrado.\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
