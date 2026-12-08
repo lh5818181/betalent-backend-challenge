@@ -1,5 +1,6 @@
 import { test } from '@japa/runner'
 import db from '@adonisjs/lucid/services/db'
+import Product from '#models/product'
 import { getAuthToken } from '../../helpers/auth.js'
 
 test.group('CRUD /products', (group) => {
@@ -30,9 +31,10 @@ test.group('CRUD /products', (group) => {
       .json({ name: 'Headset Gamer', amount: 25000 })
 
     response.assertStatus(201)
-    assert.equal(response.body().name, 'Headset Gamer')
-    assert.equal(response.body().amount, 25000)
-    assert.exists(response.body().id)
+    const body = response.body() as unknown as Product
+    assert.equal(body.name, 'Headset Gamer')
+    assert.equal(body.amount, 25000)
+    assert.exists(body.id)
   })
 
   test('deve retornar 401 ao criar produto sem autenticação', async ({ client }) => {
@@ -49,12 +51,12 @@ test.group('CRUD /products', (group) => {
       .header('Authorization', `Bearer ${token}`)
       .json({ name: 'Produto Detalhe', amount: 3000 })
 
-    const id = created.body().id
+    const id = (created.body() as unknown as Product).id
 
     const response = await client.get(`/products/${id}`).header('Authorization', `Bearer ${token}`)
 
     response.assertStatus(200)
-    assert.equal(response.body().id, id)
+    assert.equal((response.body() as unknown as Product).id, id)
   })
 
   test('deve retornar 404 para produto inexistente', async ({ client }) => {
@@ -73,7 +75,7 @@ test.group('CRUD /products', (group) => {
       .header('Authorization', `Bearer ${token}`)
       .json({ name: 'Produto Antigo', amount: 5000 })
 
-    const id = created.body().id
+    const id = (created.body() as unknown as Product).id
 
     const response = await client
       .put(`/products/${id}`)
@@ -81,8 +83,9 @@ test.group('CRUD /products', (group) => {
       .json({ name: 'Produto Atualizado', amount: 7500 })
 
     response.assertStatus(200)
-    assert.equal(response.body().name, 'Produto Atualizado')
-    assert.equal(response.body().amount, 7500)
+    const body = response.body() as unknown as Product
+    assert.equal(body.name, 'Produto Atualizado')
+    assert.equal(body.amount, 7500)
   })
 
   test('deve retornar 404 ao atualizar produto inexistente', async ({ client }) => {
@@ -104,14 +107,14 @@ test.group('CRUD /products', (group) => {
       .header('Authorization', `Bearer ${token}`)
       .json({ name: 'Para Deletar', amount: 1000 })
 
-    const id = created.body().id
+    const id = (created.body() as unknown as Product).id
 
     const response = await client
       .delete(`/products/${id}`)
       .header('Authorization', `Bearer ${token}`)
 
     response.assertStatus(200)
-    assert.exists(response.body().message)
+    assert.exists((response.body() as unknown as { message: string }).message)
   })
 
   test('deve retornar 404 ao deletar produto inexistente', async ({ client }) => {

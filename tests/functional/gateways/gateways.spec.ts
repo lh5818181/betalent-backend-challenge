@@ -44,7 +44,7 @@ test.group('Gateways', (group) => {
     assert.exists(gateway)
 
     const response = await client
-      .patch(`/gateways/${gateway.id}/toggle`)
+      .patch(`/gateways/${gateway!.id}/toggle`)
       .header('Authorization', `Bearer ${token}`)
 
     response.assertStatus(200)
@@ -83,9 +83,10 @@ test.group('Gateways', (group) => {
 
     const lista = await client.get('/gateways').header('Authorization', `Bearer ${token}`)
     const gateway = lista.body().find((g: any) => g.name === 'Gateway 2')
+    assert.exists(gateway)
 
     const response = await client
-      .patch(`/gateways/${gateway.id}/priority`)
+      .patch(`/gateways/${gateway!.id}/priority`)
       .header('Authorization', `Bearer ${token}`)
       .json({ priority: 3 })
 

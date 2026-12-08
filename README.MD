@@ -63,18 +63,22 @@ Para rodar com Docker:
 
 ```bash
 # 1. Clone o repositório
-git clone https://github.com/lh5818181/betalent-payment-api.git
-cd betalent-payment-api/adonisjs-app
+git clone https://github.com/lh5818181/betalent-backend-challenge.git
+cd betalent-backend-challenge
 
 # 2. Copie o arquivo de variáveis de ambiente
 cp .env.example .env
 
-# 3. Suba todos os containers (MySQL + App + Gateways Mock)
-docker-compose up -d
+# 3. Suba o MySQL e os mocks dos gateways (o app roda localmente)
+docker compose up -d
 
-# 4. Execute as migrations e o seeder
-docker-compose exec app node ace migration:run
-docker-compose exec app node ace db:seed
+# 4. Instale as dependências e execute as migrations e o seeder
+npm install
+node ace migration:run
+node ace db:seed
+
+# 5. Inicie o servidor
+node ace serve --watch
 ```
 
 A API estará disponível em `http://localhost:3333`.
@@ -85,8 +89,8 @@ A API estará disponível em `http://localhost:3333`.
 
 ```bash
 # 1. Clone o repositório
-git clone https://github.com/lh5818181/betalent-payment-api.git
-cd betalent-payment-api/adonisjs-app
+git clone https://github.com/lh5818181/betalent-backend-challenge.git
+cd betalent-backend-challenge
 
 # 2. Instale as dependências
 npm install
@@ -95,7 +99,7 @@ npm install
 cp .env.example .env
 ```
 
-**Configure o `.env` com suas credenciais do MySQL:**
+**Configure o `.env` com suas credenciais do MySQL e as URLs dos gateways mock:**
 
 ```env
 DB_HOST=127.0.0.1
@@ -103,7 +107,12 @@ DB_PORT=3306
 DB_USER=root
 DB_PASSWORD=root
 DB_DATABASE=betalent_db
+
+GATEWAY1_URL=http://localhost:3001
+GATEWAY2_URL=http://localhost:3002
 ```
+
+> Gere a `APP_KEY` com `node ace generate:key`. O `.env.example` já traz todas as variáveis exigidas pela aplicação.
 
 ```bash
 # 4. Suba os mocks dos gateways
@@ -127,12 +136,15 @@ A API estará disponível em `http://localhost:3333`.
 |---|---|---|
 | `PORT` | Porta da aplicação | `3333` |
 | `HOST` | Host da aplicação | `localhost` |
-| `APP_KEY` | Chave secreta da aplicação | `gerada automaticamente` |
+| `APP_NAME` | Nome da aplicação (logs) | `BeTalent` |
+| `APP_KEY` | Chave secreta da aplicação | `gerada com node ace generate:key` |
 | `DB_HOST` | Host do MySQL | `127.0.0.1` |
 | `DB_PORT` | Porta do MySQL | `3306` |
 | `DB_USER` | Usuário do MySQL | `root` |
 | `DB_PASSWORD` | Senha do MySQL | `root` |
 | `DB_DATABASE` | Nome do banco | `betalent_db` |
+| `GATEWAY1_URL` | URL do mock do Gateway 1 | `http://localhost:3001` |
+| `GATEWAY2_URL` | URL do mock do Gateway 2 | `http://localhost:3002` |
 
 ---
 
@@ -241,7 +253,7 @@ A API estará disponível em `http://localhost:3333`.
 ### Estrutura do Projeto
 
 ```
-adonisjs-app/
+betalent-backend-challenge/
 ├── app/
 │   ├── controllers/          # Camada HTTP — recebe e responde requisições
 │   │   ├── payments_controller.ts
@@ -349,8 +361,8 @@ node ace test functional --files="tests/functional/gateways"
 ### Pré-requisitos para rodar os testes
 
 ```bash
-# Os containers precisam estar no ar
-docker-compose up -d
+# Os containers precisam estar no ar (MySQL + mocks dos gateways)
+docker compose up -d
 
 # Verificar se os gateways estão acessíveis
 curl http://localhost:3001

@@ -4,9 +4,6 @@ import type { HasMany } from '@adonisjs/lucid/types/relations'
 import Transaction from '#models/transaction'
 
 export default class Client extends ClientSchema {
-  static post(arg0: string) {
-    throw new Error('Method not implemented.')
-  }
   @hasMany(() => Transaction)
   declare transactions: HasMany<typeof Transaction>
 }

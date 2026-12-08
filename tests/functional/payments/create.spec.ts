@@ -34,8 +34,9 @@ test.group('POST /payments', (group) => {
     })
 
     response.assertStatus(201)
-    assert.equal(response.body().amount, 30000)
-    assert.equal(response.body().gateway, 'Gateway 1')
+    const body = response.body() as unknown as { amount: number; gateway: string }
+    assert.equal(body.amount, 30000)
+    assert.equal(body.gateway, 'Gateway 1')
 
     const transaction = await Transaction.query().where('amount', 30000).firstOrFail()
     assert.exists(transaction.externalId)
@@ -57,8 +58,9 @@ test.group('POST /payments', (group) => {
     })
 
     response.assertStatus(201)
-    assert.equal(response.body().amount, 8000)
-    assert.equal(response.body().gateway, 'Gateway 2')
+    const body = response.body() as unknown as { amount: number; gateway: string }
+    assert.equal(body.amount, 8000)
+    assert.equal(body.gateway, 'Gateway 2')
   })
 
   test('deve retornar erro quando CVV for rejeitado por todos os gateways', async ({
@@ -76,7 +78,7 @@ test.group('POST /payments', (group) => {
     })
 
     response.assertStatus(400)
-    assert.exists(response.body().message)
+    assert.exists((response.body() as unknown as { message: string }).message)
   })
 
   test('deve calcular total corretamente com múltiplos produtos', async ({ client, assert }) => {
@@ -98,15 +100,16 @@ test.group('POST /payments', (group) => {
     })
 
     response.assertStatus(201)
-    assert.equal(response.body().amount, 35000)
+    assert.equal((response.body() as unknown as { amount: number }).amount, 35000)
   })
 
   test('deve retornar 422 quando clientId não for informado', async ({ client }) => {
+    // clientId omitido de propósito para validar o erro 422
     const response = await client.post('/payments').json({
       products: [{ id: 1, quantity: 1 }],
       cardNumber: '5569000000006063',
       cvv: '010',
-    })
+    } as any)
 
     response.assertStatus(422)
   })
